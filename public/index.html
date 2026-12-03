@@ -31,10 +31,15 @@
       color: #999999 !important;
     }
 
-    /* Q or Space toggles a full-viewport black page overlay. */
     html, body {
       min-height: 100%;
       background-color: #000000;
+    }
+
+    /* Q or Space shows a black screen and hides the pointer. */
+    body.panic-mode,
+    body.panic-mode * {
+      cursor: none !important;
     }
     body.panic-mode::after {
       content: "";
@@ -42,6 +47,8 @@
       inset: 0;
       z-index: 2147483647;
       background: #000000;
+      cursor: none !important;
+      pointer-events: none;
     }
   </style>
 </head>
