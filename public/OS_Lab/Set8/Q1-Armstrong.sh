@@ -11,7 +11,7 @@ do
     digit=$((n % 10))
     power=1
 
-    for ((i=1; i<=digits; i++))
+    for ((i = 1; i <= digits; i++))
     do
         power=$((power * digit))
     done

@@ -3,17 +3,19 @@
 
 void *thread1(void *args)
 {
+    (void)args;
     printf("Thread 1 is running\n");
     return NULL;
 }
 
 void *thread2(void *args)
 {
+    (void)args;
     printf("Thread 2 is running\n");
     return NULL;
 }
 
-int main()
+int main(void)
 {
     pthread_t tid1, tid2;
 

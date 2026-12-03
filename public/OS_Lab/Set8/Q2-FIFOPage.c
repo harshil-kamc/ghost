@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-int main()
+int main(void)
 {
     int pages[50], frame[10];
     int n, f, i, j, pos = 0;

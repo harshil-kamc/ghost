@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-int main()
+int main(void)
 {
     int n, i;
     int bt[20], wt[20], tat[20];
@@ -23,14 +23,14 @@ int main()
 
     for (i = 0; i < n; i++) {
         tat[i] = wt[i] + bt[i];
-        avgwt += wt[i];
+        avgwt  += wt[i];
         avgtat += tat[i];
 
         printf("P%d\t%d\t%d\t%d\n",
-            i + 1, bt[i], wt[i], tat[i]);
+               i + 1, bt[i], wt[i], tat[i]);
     }
 
-    printf("Average WT = %.2f\n", avgwt / n);
+    printf("Average WT  = %.2f\n", avgwt  / n);
     printf("Average TAT = %.2f\n", avgtat / n);
 
     return 0;

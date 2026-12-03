@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-int main()
+int main(void)
 {
     int n, m, i, j, k;
     int alloc[10][10], max[10][10], need[10][10];

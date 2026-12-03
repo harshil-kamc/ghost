@@ -2,7 +2,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-int main()
+int main(void)
 {
     int fd1, fd2;
     ssize_t n;
@@ -22,7 +22,7 @@ int main()
     }
 
     while ((n = read(fd1, buffer, sizeof(buffer))) > 0) {
-        if (write(fd2, buffer, n) != n) {
+        if (write(fd2, buffer, (size_t)n) != n) {
             perror("Write error");
             close(fd1);
             close(fd2);

@@ -1,12 +1,14 @@
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
 
-int main()
+int main(void)
 {
     int fd[2];
-    char message[] = "Hello Child";
+    const char message[] = "Hello Child";
     char buffer[100];
+    ssize_t bytes;
     pid_t pid;
 
     if (pipe(fd) == -1) {
@@ -24,8 +26,12 @@ int main()
     }
     else if (pid == 0) {
         close(fd[1]);
-        read(fd[0], buffer, sizeof(buffer));
-        printf("Child received: %s\n", buffer);
+        memset(buffer, 0, sizeof(buffer));
+        bytes = read(fd[0], buffer, sizeof(buffer) - 1);
+        if (bytes > 0) {
+            buffer[bytes] = '\0';
+            printf("Child received: %s\n", buffer);
+        }
         close(fd[0]);
     }
     else {
