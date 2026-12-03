@@ -119,7 +119,7 @@
     if (currentPath) {
       document.getElementById('ui-controls').style.display = 'block';
 
-      const apiUrl = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/contents/${BASE_DIR}/${currentPath}?ref=${BRANCH}`;
+      const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${BASE_DIR}/${currentPath}?ref=${BRANCH}`;
       
       fetch(apiUrl)
         .then(response => {
