@@ -33,6 +33,17 @@
     html, body {
       min-height: 100%;
       background-color: #000000;
+      overflow: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
 
     /* Keep the browser page cursor hidden everywhere during panic mode. */
@@ -84,7 +95,6 @@
     const currentPath = rawPath ? rawPath.replace(/^\/+|\/+$/g, '') : null;
     let currentFileContent = "";
 
-    // Press Q or Space to toggle the black-screen overlay and hidden cursor.
     document.addEventListener('keydown', (event) => {
       const isTriggerKey = event.key.toLowerCase() === 'q' || event.code === 'Space' || event.key === ' ';
       if (isTriggerKey && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
