@@ -31,7 +31,7 @@
       color: #999999 !important;
     }
 
-    /* Q toggles a full-viewport black page overlay. */
+    /* Q or Space toggles a full-viewport black page overlay. */
     html, body {
       min-height: 100%;
       background-color: #000000;
@@ -82,9 +82,11 @@
     
     let currentFileContent = "";
 
-    // Press Q to toggle the black-screen overlay; press Q again to restore the page.
+    // Press Q or Space to toggle the black-screen overlay; press either again to restore the page.
     document.addEventListener('keydown', (event) => {
-      if (event.key.toLowerCase() === 'q' && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      const isTriggerKey = event.key.toLowerCase() === 'q' || event.code === 'Space' || event.key === ' ';
+      if (isTriggerKey && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        event.preventDefault();
         document.body.classList.toggle('panic-mode');
       }
     });
