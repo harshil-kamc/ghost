@@ -3,7 +3,7 @@
 <head>
   <title>ghost</title>
   <style>
-    /* Stealth text selection: total black background, white text */
+    /* Stealth text selection: total black background, light grey text */
     ::selection {
       background: #000000;
       color: #CCCCCC;
@@ -29,6 +29,19 @@
     /* Subtle hover for stealth buttons */
     button:hover {
       color: #999999 !important;
+    }
+
+    /* Q toggles a full-viewport black page overlay. */
+    html, body {
+      min-height: 100%;
+      background-color: #000000;
+    }
+    body.panic-mode::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      background: #000000;
     }
   </style>
 </head>
@@ -68,6 +81,13 @@
     const currentPath = rawPath ? rawPath.replace(/^\/+|\/+$/g, '') : null;
     
     let currentFileContent = "";
+
+    // Press Q to toggle the black-screen overlay; press Q again to restore the page.
+    document.addEventListener('keydown', (event) => {
+      if (event.key.toLowerCase() === 'q' && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        document.body.classList.toggle('panic-mode');
+      }
+    });
 
     // Function to toggle the breadcrumb visibility
     function togglePath() {
@@ -177,8 +197,8 @@
                   </div>
                 `;
                 
-                // Pure white text (#ffffff) for file content
-                html += `<pre style="font-family: monospace; color: #ffffff; user-select: text; -webkit-user-select: text; margin-top: 0;">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`;
+                // Light grey text (#CCCCCC) for file content
+                html += `<pre style="font-family: monospace; color: #CCCCCC; user-select: text; -webkit-user-select: text; margin-top: 0;">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`;
                 document.getElementById('content-container').innerHTML = html;
               })
               .catch(err => {
