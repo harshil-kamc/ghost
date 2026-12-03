@@ -26,7 +26,6 @@
       text-decoration: underline;
     }
 
-    /* Subtle hover for stealth buttons */
     button:hover {
       color: #999999 !important;
     }
@@ -36,11 +35,15 @@
       background-color: #000000;
     }
 
-    /* Q or Space shows a black screen and hides the pointer. */
+    /* Keep the browser page cursor hidden everywhere during panic mode. */
+    html.panic-mode,
+    html.panic-mode *,
     body.panic-mode,
     body.panic-mode * {
       cursor: none !important;
     }
+
+    /* Opaque overlay covers page content and receives pointer events. */
     body.panic-mode::after {
       content: "";
       position: fixed;
@@ -48,21 +51,17 @@
       z-index: 2147483647;
       background: #000000;
       cursor: none !important;
-      pointer-events: none;
+      pointer-events: auto;
     }
   </style>
 </head>
-<!-- user-select: none prevents selecting text on the page by default -->
 <body style="background-color: #000000; color: #666666; user-select: none; -webkit-user-select: none; font-family: monospace;">
-  
-  <!-- Anchor tags placed side by side -->
   <a href="?path=FSD">FSD</a> &nbsp;
   <a href="?path=DAA">DAA</a> &nbsp;
   <a href="?path=CN">CN</a> &nbsp;
   <a href="?path=OS_Lab">OS</a>
   <hr style="border: 0; border-top: 1px solid #1a1a1a;">
 
-  <!-- The toggle button for the path (Stealth SVG) -->
   <div id="ui-controls" style="display: none; margin-bottom: 10px;">
     <button id="path-btn" onclick="togglePath()" title="Toggle Path" style="background: transparent; border: none; color: #555555; cursor: pointer; padding: 0; outline: none;">
       <svg id="path-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -71,10 +70,7 @@
     </button>
   </div>
 
-  <!-- Breadcrumb container (Hidden by default) -->
   <div id="path-container" style="display: none; margin-bottom: 15px; color: #555555; word-break: break-all; border-bottom: 1px solid #1a1a1a; padding-bottom: 10px;"></div>
-
-  <!-- Main Content Container -->
   <div id="content-container"></div>
 
   <script>
@@ -86,19 +82,18 @@
     const urlParams = new URLSearchParams(window.location.search);
     const rawPath = urlParams.get('path');
     const currentPath = rawPath ? rawPath.replace(/^\/+|\/+$/g, '') : null;
-    
     let currentFileContent = "";
 
-    // Press Q or Space to toggle the black-screen overlay; press either again to restore the page.
+    // Press Q or Space to toggle the black-screen overlay and hidden cursor.
     document.addEventListener('keydown', (event) => {
       const isTriggerKey = event.key.toLowerCase() === 'q' || event.code === 'Space' || event.key === ' ';
       if (isTriggerKey && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
         event.preventDefault();
+        document.documentElement.classList.toggle('panic-mode');
         document.body.classList.toggle('panic-mode');
       }
     });
 
-    // Function to toggle the breadcrumb visibility
     function togglePath() {
       const pathContainer = document.getElementById('path-container');
       const icon = document.getElementById('path-icon');
@@ -111,45 +106,35 @@
       }
     }
 
-    // Function to copy the code content
     function copyContent() {
       if (currentFileContent) {
         navigator.clipboard.writeText(currentFileContent).then(() => {
           const icon = document.getElementById('copy-icon');
-          if(icon) {
+          if (icon) {
             const originalSVG = icon.innerHTML;
             icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
-            setTimeout(() => {
-              icon.innerHTML = originalSVG;
-            }, 2000);
+            setTimeout(() => { icon.innerHTML = originalSVG; }, 2000);
           }
-        }).catch(err => {
-          alert("Failed to copy: " + err);
-        });
+        }).catch(err => alert("Failed to copy: " + err));
       }
     }
 
-    // Function to generate the explorer breadcrumbs
     function getBreadcrumb(path) {
       let breadcrumb = `<a href="./">root</a>`;
       if (!path) return breadcrumb;
-      
       const parts = path.split('/');
       let accumulatedPath = "";
-      
       parts.forEach(part => {
         accumulatedPath += (accumulatedPath === "" ? part : "/" + part);
         breadcrumb += ` > <a href="?path=${encodeURIComponent(accumulatedPath)}">${part}</a>`;
       });
-      
       return breadcrumb;
     }
 
     if (currentPath) {
       document.getElementById('ui-controls').style.display = 'block';
-
       const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${BASE_DIR}/${currentPath}?ref=${BRANCH}`;
-      
+
       fetch(apiUrl)
         .then(response => {
           if (!response.ok) {
@@ -161,30 +146,21 @@
         })
         .then(data => {
           document.getElementById('path-container').innerHTML = getBreadcrumb(currentPath);
-
-          // IF IT IS A FOLDER
           if (Array.isArray(data)) {
             let html = '';
-            
             if (currentPath.includes('/')) {
               const parentPath = currentPath.substring(0, currentPath.lastIndexOf('/'));
               html += `<a href="?path=${encodeURIComponent(parentPath)}">[.. Go Up]</a><br><br>`;
             }
-
             data.forEach(file => {
               const filePath = `${currentPath}/${file.name}`;
-              if (file.type === 'dir') {
-                html += `<a href="?path=${encodeURIComponent(filePath)}">[DIR] ${file.name}</a><br>`;
-              } else {
-                html += `<a href="?path=${encodeURIComponent(filePath)}">${file.name}</a><br>`;
-              }
+              html += file.type === 'dir'
+                ? `<a href="?path=${encodeURIComponent(filePath)}">[DIR] ${file.name}</a><br>`
+                : `<a href="?path=${encodeURIComponent(filePath)}">${file.name}</a><br>`;
             });
-
             if (data.length === 0) html += `<p>[Empty Folder]</p>`;
             document.getElementById('content-container').innerHTML = html;
-          } 
-          // IF IT IS A FILE
-          else if (data && data.type === 'file') {
+          } else if (data && data.type === 'file') {
             fetch(data.download_url)
               .then(res => {
                 if (!res.ok) throw new Error("Could not fetch raw file content.");
@@ -193,7 +169,6 @@
               .then(text => {
                 currentFileContent = text;
                 const fileName = currentPath.split('/').pop();
-                
                 let html = `
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
                     <h3 style="margin: 0; color: #555555;">File: ${fileName}</h3>
@@ -205,8 +180,6 @@
                     </button>
                   </div>
                 `;
-                
-                // Light grey text (#CCCCCC) for file content
                 html += `<pre style="font-family: monospace; color: #CCCCCC; user-select: text; -webkit-user-select: text; margin-top: 0;">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`;
                 document.getElementById('content-container').innerHTML = html;
               })
